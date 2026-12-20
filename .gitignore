@@ -1,0 +1,16 @@
+**/build/
+**/node_modules/
+**/sdkconfig.old
+.vscode/
+.runtime/
+node-red/.config.*
+node-red/.sessions.json
+node-red/*_cred.json
+node-red/.flows*
+node-red/lib/
+*.log
+.env
+!*.example
+**/*_cred.json
+**/.*.backup
+**/.clangd

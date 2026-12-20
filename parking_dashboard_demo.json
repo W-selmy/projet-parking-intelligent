@@ -1,0 +1,766 @@
+[
+  {
+    "id": "tab_parking",
+    "type": "tab",
+    "label": "Parking — simulation logicielle",
+    "disabled": false,
+    "info": ""
+  },
+  {
+    "id": "ui_base",
+    "type": "ui-base",
+    "name": "Parking intelligent",
+    "path": "/dashboard",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "showPageTitle": true,
+    "navigationStyle": "default",
+    "titleBarStyle": "default"
+  },
+  {
+    "id": "ui_theme",
+    "type": "ui-theme",
+    "name": "Theme parking",
+    "colors": {
+      "surface": "#1565c0",
+      "primary": "#1565c0",
+      "bgPage": "#eeeeee",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    },
+    "sizes": {
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "6px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "ui_page",
+    "type": "ui-page",
+    "name": "Parking",
+    "ui": "ui_base",
+    "path": "/parking",
+    "icon": "car",
+    "layout": "grid",
+    "theme": "ui_theme",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "Small Desktop",
+        "px": "768",
+        "cols": "9"
+      },
+      {
+        "name": "Desktop",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "g_place",
+    "type": "ui-group",
+    "name": "Etat de la place",
+    "page": "ui_page",
+    "width": "12",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "g_capteurs",
+    "type": "ui-group",
+    "name": "Capteurs",
+    "page": "ui_page",
+    "width": "6",
+    "height": "1",
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "g_hist",
+    "type": "ui-group",
+    "name": "Historique de la distance",
+    "page": "ui_page",
+    "width": "6",
+    "height": "1",
+    "order": 3,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "g_conn",
+    "type": "ui-group",
+    "name": "Connexion",
+    "page": "ui_page",
+    "width": "12",
+    "height": "1",
+    "order": 4,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "w_etat",
+    "type": "ui-template",
+    "group": "g_place",
+    "page": "",
+    "ui": "",
+    "name": "Etat place",
+    "order": 1,
+    "width": "12",
+    "height": "3",
+    "head": "",
+    "format": "<template>\n  <div :style=\"{background: couleur, color: 'white', padding: '28px 12px', borderRadius: '8px', textAlign: 'center', fontSize: '34px', fontWeight: 'bold', width: '100%'}\">{{ texte }}</div>\n</template>\n<script>\nexport default {\n  computed: {\n    etat() { return (this.msg && this.msg.payload) ? this.msg.payload : 'INCONNU' },\n    couleur() { return ({LIBRE: '#2e9e4f', OCCUPEE: '#d32f2f', INCOHERENT: '#f57c00'})[this.etat] || '#757575' },\n    texte() { return ({LIBRE: 'PLACE LIBRE', OCCUPEE: 'PLACE OCCUPÉE', INCOHERENT: 'DÉTECTION INCOHÉRENTE'})[this.etat] || 'ÉTAT INCONNU' }\n  }\n}\n</script>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 900,
+    "y": 80,
+    "wires": [
+      []
+    ],
+    "z": "tab_parking"
+  },
+  {
+    "id": "w_gauge",
+    "type": "ui-gauge",
+    "name": "Distance",
+    "group": "g_capteurs",
+    "order": 1,
+    "width": "6",
+    "height": "4",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Distance mesurée",
+    "units": "cm",
+    "icon": "",
+    "prefix": "",
+    "suffix": "cm",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#d32f2f"
+      },
+      {
+        "from": "20",
+        "color": "#2e9e4f"
+      }
+    ],
+    "min": 0,
+    "max": 400,
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "x": 900,
+    "y": 140,
+    "wires": [],
+    "z": "tab_parking"
+  },
+  {
+    "id": "w_ir",
+    "type": "ui-text",
+    "group": "g_capteurs",
+    "order": 2,
+    "width": "6",
+    "height": "1",
+    "name": "Capteur IR",
+    "label": "Capteur IR (FC-51)",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "className": "",
+    "x": 900,
+    "y": 200,
+    "wires": [],
+    "z": "tab_parking"
+  },
+  {
+    "id": "w_us",
+    "type": "ui-text",
+    "group": "g_capteurs",
+    "order": 3,
+    "width": "6",
+    "height": "1",
+    "name": "Capteur ultrason",
+    "label": "Ultrason (HY-SRF05)",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "className": "",
+    "x": 900,
+    "y": 260,
+    "wires": [],
+    "z": "tab_parking"
+  },
+  {
+    "id": "w_chart",
+    "type": "ui-chart",
+    "group": "g_hist",
+    "name": "Courbe distance",
+    "label": "Distance (cm)",
+    "order": 1,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisType": "time",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "xmin": "",
+    "xmax": "",
+    "yAxisLabel": "cm",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "0",
+    "ymax": "400",
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 2,
+    "showLegend": false,
+    "removeOlder": "5",
+    "removeOlderUnit": "60",
+    "removeOlderPoints": "",
+    "colors": [
+      "#1f77b4",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": "6",
+    "height": "5",
+    "className": "",
+    "interpolation": "linear",
+    "x": 900,
+    "y": 320,
+    "wires": [],
+    "z": "tab_parking"
+  },
+  {
+    "id": "w_esp",
+    "type": "ui-text",
+    "group": "g_conn",
+    "order": 1,
+    "width": "12",
+    "height": "1",
+    "name": "ESP32",
+    "label": "ESP32",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "className": "",
+    "x": 900,
+    "y": 640,
+    "wires": [],
+    "z": "tab_parking"
+  },
+  {
+    "id": "w_frais",
+    "type": "ui-text",
+    "group": "g_conn",
+    "order": 2,
+    "width": "12",
+    "height": "1",
+    "name": "Fraîcheur des données",
+    "label": "Fraîcheur des données",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "className": "",
+    "x": 900,
+    "y": 700,
+    "wires": [],
+    "z": "tab_parking"
+  },
+  {
+    "id": "fn_tel",
+    "type": "function",
+    "name": "traiter telemetrie",
+    "func": "\nconst p = msg.payload;\nif (!p || !p.distance) { return null; }\nconst seuil = flow.get('seuil') || 20;\nconst valide = p.distance.valid === true;\nconst v = p.distance.value;\nconst out0 = valide ? { payload: v, topic: 'distance' } : null;\nconst out1 = { payload: p.ir === 1 ? 'Obstacle détecté' : 'Aucun obstacle' };\nlet us;\nif (!valide) { us = 'Mesure invalide'; }\nelse { us = (v < seuil ? 'Objet proche' : 'Rien à proximité') + ' (' + v + ' cm)'; }\nconst out2 = { payload: us };\nconst out3 = { payload: p.etat };\nreturn [out0, out1, out2, out3];\n",
+    "outputs": 4,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 140,
+    "wires": [
+      [
+        "w_gauge",
+        "w_chart"
+      ],
+      [
+        "w_ir"
+      ],
+      [
+        "w_us"
+      ],
+      [
+        "w_etat",
+        "demo_visual"
+      ]
+    ],
+    "z": "tab_parking"
+  },
+  {
+    "id": "fn_seuil",
+    "type": "function",
+    "name": "memoriser seuil",
+    "func": "\nif (msg.payload && msg.payload.seuil_cm !== undefined) { flow.set('seuil', msg.payload.seuil_cm); }\nreturn null;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 460,
+    "wires": [
+      []
+    ],
+    "z": "tab_parking"
+  },
+  {
+    "id": "fn_status",
+    "type": "function",
+    "name": "texte statut",
+    "func": "msg.payload = msg.payload === 'online' ? 'Simulateur en ligne (ESP32 non connecté)' : 'Simulateur en pause'; return msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 640,
+    "wires": [
+      [
+        "w_esp"
+      ]
+    ],
+    "z": "tab_parking"
+  },
+  {
+    "id": "trg_frais",
+    "type": "trigger",
+    "name": "ancien après 5 s",
+    "op1": "FRAIS",
+    "op2": "ANCIEN",
+    "op1type": "str",
+    "op2type": "str",
+    "duration": "5",
+    "extend": true,
+    "overrideDelay": false,
+    "units": "s",
+    "reset": "",
+    "bytopic": "all",
+    "topic": "topic",
+    "outputs": 1,
+    "x": 400,
+    "y": 700,
+    "wires": [
+      [
+        "fn_frais"
+      ]
+    ],
+    "z": "tab_parking"
+  },
+  {
+    "id": "fn_frais",
+    "type": "function",
+    "name": "texte fraicheur",
+    "func": "\nmsg.payload = (msg.payload === 'FRAIS') ? 'Données fraîches' : '⚠ Données anciennes (> 5 s)';\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 640,
+    "y": 700,
+    "wires": [
+      [
+        "w_frais"
+      ]
+    ],
+    "z": "tab_parking"
+  },
+  {
+    "id": "demo_source",
+    "type": "function",
+    "z": "tab_parking",
+    "name": "Simuler les capteurs",
+    "outputs": 3,
+    "x": 170,
+    "y": 160,
+    "wires": [
+      [
+        "fn_tel",
+        "trg_frais"
+      ],
+      [
+        "fn_seuil"
+      ],
+      [
+        "fn_status"
+      ]
+    ],
+    "func": "\nif (msg.payload && msg.payload !== 'tick') flow.set('demo_scenario', msg.payload);\nconst scenario = flow.get('demo_scenario') || 'LIBRE';\nif (scenario === 'PAUSE') {\n    return [null, null, {payload: 'offline'}];\n}\nconst seq = (flow.get('demo_seq') || 0) + 1;\nflow.set('demo_seq', seq);\nconst valid = scenario !== 'INCONNU';\nconst distance = valid ? Number(((scenario === 'OCCUPEE' ? 10 : 100) + Math.sin(seq / 3) * 2).toFixed(1)) : -1;\nconst ir = scenario === 'OCCUPEE' || scenario === 'INCOHERENT' ? 1 : 0;\nreturn [{payload: {seq, distance: {value: distance, unit: 'cm', valid}, ir, etat: scenario}},\n    {payload: {seuil_cm: 20}}, {payload: 'online'}];"
+  },
+  {
+    "id": "demo_tick",
+    "type": "inject",
+    "z": "tab_parking",
+    "name": "Toutes les secondes",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "tick",
+    "payloadType": "str",
+    "repeat": "1",
+    "once": true,
+    "onceDelay": "1",
+    "x": 160,
+    "y": 60,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_group",
+    "type": "ui-group",
+    "name": "Simulation logicielle — sans ESP32",
+    "page": "ui_page",
+    "width": "12",
+    "height": "1",
+    "order": 0,
+    "showTitle": true,
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "demo_LIBRE",
+    "type": "inject",
+    "z": "tab_parking",
+    "name": "LIBRE",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "LIBRE",
+    "payloadType": "str",
+    "x": 140,
+    "y": 820,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_btn_LIBRE",
+    "type": "ui-button",
+    "z": "tab_parking",
+    "group": "demo_group",
+    "name": "LIBRE",
+    "label": "LIBRE",
+    "order": 1,
+    "width": "2",
+    "height": "1",
+    "payload": "LIBRE",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "enableClick": true,
+    "icon": "",
+    "iconPosition": "left",
+    "buttonColor": "#1565c0",
+    "textColor": "#ffffff",
+    "className": "",
+    "x": 400,
+    "y": 820,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_OCCUPEE",
+    "type": "inject",
+    "z": "tab_parking",
+    "name": "OCCUPEE",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "OCCUPEE",
+    "payloadType": "str",
+    "x": 140,
+    "y": 880,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_btn_OCCUPEE",
+    "type": "ui-button",
+    "z": "tab_parking",
+    "group": "demo_group",
+    "name": "OCCUPEE",
+    "label": "OCCUPEE",
+    "order": 2,
+    "width": "2",
+    "height": "1",
+    "payload": "OCCUPEE",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "enableClick": true,
+    "icon": "",
+    "iconPosition": "left",
+    "buttonColor": "#1565c0",
+    "textColor": "#ffffff",
+    "className": "",
+    "x": 400,
+    "y": 880,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_INCOHERENT",
+    "type": "inject",
+    "z": "tab_parking",
+    "name": "INCOHERENT",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "INCOHERENT",
+    "payloadType": "str",
+    "x": 140,
+    "y": 940,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_btn_INCOHERENT",
+    "type": "ui-button",
+    "z": "tab_parking",
+    "group": "demo_group",
+    "name": "INCOHERENT",
+    "label": "INCOHERENT",
+    "order": 3,
+    "width": "2",
+    "height": "1",
+    "payload": "INCOHERENT",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "enableClick": true,
+    "icon": "",
+    "iconPosition": "left",
+    "buttonColor": "#1565c0",
+    "textColor": "#ffffff",
+    "className": "",
+    "x": 400,
+    "y": 940,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_INCONNU",
+    "type": "inject",
+    "z": "tab_parking",
+    "name": "INCONNU",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "INCONNU",
+    "payloadType": "str",
+    "x": 140,
+    "y": 1000,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_btn_INCONNU",
+    "type": "ui-button",
+    "z": "tab_parking",
+    "group": "demo_group",
+    "name": "INCONNU",
+    "label": "INCONNU",
+    "order": 4,
+    "width": "2",
+    "height": "1",
+    "payload": "INCONNU",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "enableClick": true,
+    "icon": "",
+    "iconPosition": "left",
+    "buttonColor": "#1565c0",
+    "textColor": "#ffffff",
+    "className": "",
+    "x": 400,
+    "y": 1000,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_PAUSE",
+    "type": "inject",
+    "z": "tab_parking",
+    "name": "PAUSE",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "PAUSE",
+    "payloadType": "str",
+    "x": 140,
+    "y": 1060,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_btn_PAUSE",
+    "type": "ui-button",
+    "z": "tab_parking",
+    "group": "demo_group",
+    "name": "PAUSE",
+    "label": "PAUSE",
+    "order": 5,
+    "width": "2",
+    "height": "1",
+    "payload": "PAUSE",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "enableClick": true,
+    "icon": "",
+    "iconPosition": "left",
+    "buttonColor": "#1565c0",
+    "textColor": "#ffffff",
+    "className": "",
+    "x": 400,
+    "y": 1060,
+    "wires": [
+      [
+        "demo_source"
+      ]
+    ]
+  },
+  {
+    "id": "demo_visual",
+    "type": "ui-template",
+    "z": "tab_parking",
+    "group": "g_place",
+    "name": "Vue de la place simulée",
+    "order": 2,
+    "width": "12",
+    "height": "3",
+    "templateScope": "local",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "x": 900,
+    "y": 820,
+    "wires": [
+      []
+    ],
+    "format": "<template>\n<div style=\"background:#10253a;border-radius:12px;padding:14px;color:white;display:flex;align-items:center;justify-content:space-around;gap:24px\">\n<svg viewBox=\"0 0 330 135\" style=\"width:330px;max-width:55%\" role=\"img\" aria-label=\"Représentation de la place de parking\">\n<rect x=\"6\" y=\"6\" width=\"318\" height=\"123\" rx=\"8\" fill=\"#1d364f\" stroke=\"#d5e5f0\" stroke-width=\"3\" stroke-dasharray=\"12 7\"/>\n<text v-if=\"state === 'LIBRE'\" x=\"165\" y=\"90\" text-anchor=\"middle\" fill=\"#7aeca0\" font-size=\"65\" font-family=\"sans-serif\">P</text>\n<g v-else-if=\"state === 'OCCUPEE'\" transform=\"translate(83 25)\"><rect width=\"164\" height=\"85\" rx=\"26\" fill=\"#f56868\"/><rect x=\"36\" y=\"9\" width=\"90\" height=\"67\" rx=\"15\" fill=\"#b1ddf8\"/><rect x=\"63\" y=\"9\" width=\"36\" height=\"67\" fill=\"#e65353\"/><rect x=\"-6\" y=\"10\" width=\"18\" height=\"15\" rx=\"4\" fill=\"#101820\"/><rect x=\"-6\" y=\"61\" width=\"18\" height=\"15\" rx=\"4\" fill=\"#101820\"/><rect x=\"152\" y=\"10\" width=\"18\" height=\"15\" rx=\"4\" fill=\"#101820\"/><rect x=\"152\" y=\"61\" width=\"18\" height=\"15\" rx=\"4\" fill=\"#101820\"/></g>\n<text v-else x=\"165\" y=\"88\" text-anchor=\"middle\" fill=\"#ffb454\" font-size=\"62\">?</text>\n</svg><div><div style=\"font-size:12px;letter-spacing:2px;color:#a8c6dd\">SIMULATION LOGICIELLE</div><div style=\"font-size:24px;font-weight:700;margin:8px 0\">Place A01</div><div>{{ state }}</div><div style=\"font-size:12px;color:#a8c6dd;margin-top:8px\">Données synthétiques • aucun matériel connecté</div></div>\n</div></template><script>export default {computed:{state(){return this.msg?.payload || 'INCONNU'}}}</script>"
+  }
+]
